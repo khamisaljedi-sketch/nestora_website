@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — حيث تُولد التجارب الرقمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* ── الخلفيات العاجية الفاتحة ── */
+  --black:      #F7F5F0;   /* الخلفية الرئيسية — أبيض عاجي دافئ  */
+  --void:       #EFECE5;   /* قسم ثانوي — عاجي أعمق قليلاً       */
+  --deep:       #E8E4DB;   /* بطاقات / أسطح                       */
+  --surface-1:  #F0EDE6;
+  --surface-2:  #E9E5DC;
+  --surface-3:  #DDD9CE;
+
+  /* ── ألوان المحتوى ── */
+  --purple:       #5B21B6;   /* بنفسجي غامق مقروء على الفاتح    */
+  --purple-glow:  #7C3AED;
+  --purple-dark:  #3B0764;
+  --cyan:         #0891B2;   /* تيل/أزرق عميق                    */
+  --cyan-dim:     #0E7490;
+  --gold:         #B45309;   /* ذهبي بني دافئ                    */
+  --white:        #1C1917;   /* النص الرئيسي — بني داكن دافئ     */
+  --grey:         #78716C;   /* نص ثانوي                         */
+  --text-dim:     #A8A29E;   /* نص خافت                          */
+
+  /* ── حدود ── */
+  --border:        rgba(91,33,182,.12);
+  --border-bright: rgba(91,33,182,.30);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; overflow-x: hidden; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Tajawal', sans-serif;
+  cursor: none;
+  overflow-x: hidden;
+}
+
+/* ═══ MESH GRADIENT OVERLAYS — light warm tones ═══ */
+#hero::after, #manifesto::after, #process::after, #contact::after {
+  content: '';
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+}
+#hero::after {
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 40%, rgba(91,33,182,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 70%, rgba(8,145,178,.05) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 50% 5%,  rgba(91,33,182,.04) 0%, transparent 50%);
+}
+#manifesto::after {
+  background:
+    radial-gradient(ellipse 70% 60% at 90% 50%, rgba(91,33,182,.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 10% 80%, rgba(8,145,178,.04) 0%, transparent 50%);
+}
+#process::after {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 30%, rgba(91,33,182,.05) 0%, transparent 60%);
+}
+#contact::after {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(91,33,182,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 20% 20%,  rgba(8,145,178,.04) 0%, transparent 50%);
+}
+
+/* ═══ CURSOR ═══ */
+#cursor {
+  position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+}
+.cursor-dot {
+  width: 8px; height: 8px;
+  background: var(--purple);
+  border-radius: 50%;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition: width .2s, height .2s;
+  box-shadow: 0 0 10px rgba(91,33,182,.4);
+}
+.cursor-ring {
+  width: 40px; height: 40px;
+  border: 1.5px solid rgba(91,33,182,.35);
+  border-radius: 50%;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition: transform .08s ease, width .3s, height .3s, opacity .3s;
+}
+body:has(a:hover) .cursor-dot, body:has(button:hover) .cursor-dot { width: 14px; height: 14px; }
+body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 60px; height: 60px; border-color: var(--purple-glow); }
+
+/* ═══ NOISE OVERLAY ═══ */
+.noise {
+  position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .018;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ═══ CANVAS BACKGROUND ═══ */
+#bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+/* ═══ SCROLL CONTAINER ═══ */
+.scroll-wrap { position: relative; z-index: 1; }
+
+/* ═══ SECTION BASE ═══ */
+section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 6rem 2rem;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════
+   PHASE 0 — INTRO / PRELOADER
+══════════════════════════════════════ */
+#preloader {
+  position: fixed; inset: 0; z-index: 9000;
+  background: var(--black);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 1s ease, visibility 1s ease;
+}
+#preloader.hide { opacity: 0; visibility: hidden; }
+
+.pre-logo {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(3rem, 10vw, 8rem);
+  font-weight: 700;
+  letter-spacing: .3em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--purple);
+  animation: preLogoReveal 1.5s ease forwards;
+}
+@keyframes preLogoReveal {
+  from { letter-spacing: 1em; opacity: 0; -webkit-text-stroke-color: transparent; }
+  to   { letter-spacing: .3em; opacity: 1; -webkit-text-stroke-color: var(--purple); }
+}
+
+.pre-bar-wrap {
+  margin-top: 3rem;
+  width: 200px; height: 1px;
+  background: rgba(91,33,182,.15);
+  position: relative; overflow: hidden;
+}
+.pre-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--purple), var(--cyan));
+  box-shadow: 0 0 12px rgba(91,33,182,.3);
+  animation: preBar 2.5s ease forwards;
+}
+@keyframes preBar { from { width: 0; } to { width: 100%; } }
+
+.pre-pct {
+  margin-top: 1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .75rem;
+  color: var(--grey);
+  letter-spacing: .2em;
+}
+
+/* ══════════════════════════════════════
+   PHASE 1 — HERO (GENESIS)
+══════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  justify-content: center;
+}
+
+.hero-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: .75rem;
+  letter-spacing: .4em;
+  color: var(--cyan);
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeUp .8s ease .5s forwards;
+}
+
+.hero-name {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(4rem, 15vw, 13rem);
+  font-weight: 700;
+  line-height: .9;
+  letter-spacing: -.02em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(28,25,23,.12);
+  position: relative;
+  text-align: center;
+  opacity: 0;
+  animation: fadeUp .8s ease .7s forwards;
+}
+.hero-name .filled {
+  color: var(--white);
+  -webkit-text-stroke: 0;
+}
+.hero-name .glitch-wrap {
+  position: relative;
+  display: inline-block;
+}
+.hero-name .glitch-wrap::before,
+.hero-name .glitch-wrap::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--purple);
+}
+.hero-name .glitch-wrap::before {
+  animation: glitch1 4s infinite;
+  clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+  transform: translate(-3px, 0);
+}
+.hero-name .glitch-wrap::after {
+  animation: glitch2 4s infinite;
+  clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+  transform: translate(3px, 0);
+  -webkit-text-stroke-color: var(--cyan);
+}
+@keyframes glitch1 {
+  0%,90%,100%{ transform: translate(0); opacity: 0; }
+  91%{ transform: translate(-4px, 1px); opacity: .8; }
+  93%{ transform: translate(3px, -1px); opacity: .6; }
+  95%{ transform: translate(-2px, 2px); opacity: .9; }
+}
+@keyframes glitch2 {
+  0%,90%,100%{ transform: translate(0); opacity: 0; }
+  92%{ transform: translate(4px, -1px); opacity: .7; }
+  94%{ transform: translate(-3px, 2px); opacity: .5; }
+}
+
+.hero-tagline {
+  margin-top: 2rem;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  font-weight: 300;
+  color: var(--text-dim);
+  text-align: center;
+  max-width: 600px;
+  line-height: 1.8;
+  opacity: 0;
+  animation: fadeUp .8s ease 1s forwards;
+}
+.hero-tagline em {
+  color: var(--cyan);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.hero-cta-group {
+  display: flex; gap: 1.5rem; margin-top: 3rem; flex-wrap: wrap; justify-content: center;
+  opacity: 0;
+  animation: fadeUp .8s ease 1.3s forwards;
+}
+
+.btn-primary {
+  position: relative;
+  padding: 1rem 2.5rem;
+  background: transparent;
+  border: 1px solid var(--purple);
+  color: var(--white);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  cursor: pointer;
+  overflow: hidden;
+  transition: color .3s;
+  clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--purple), var(--cyan));
+  transform: translateX(-110%);
+  transition: transform .4s ease;
+  z-index: -1;
+}
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary:hover { color: #fff; border-color: transparent; }
+
+.btn-ghost {
+  padding: 1rem 2.5rem;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.15);
+  color: var(--text-dim);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: border-color .3s, color .3s;
+  clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+}
+.btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+.scroll-hint {
+  position: absolute; bottom: 2rem;
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  opacity: 0;
+  animation: fadeIn 1s ease 2s forwards;
+}
+.scroll-hint span {
+  font-family: 'Space Mono', monospace;
+  font-size: .6rem;
+  letter-spacing: .3em;
+  color: var(--grey);
+}
+.scroll-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(to bottom, var(--purple), transparent);
+  animation: scrollPulse 2s ease infinite;
+}
+@keyframes scrollPulse {
+  0%,100%{ transform: scaleY(1); opacity: 1; }
+  50%{ transform: scaleY(.5); opacity: .3; }
+}
+
+/* ══════════════════════════════════════
+   DIVIDERS
+══════════════════════════════════════ */
+.phase-label {
+  position: absolute;
+  top: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem;
+  letter-spacing: .5em;
+  color: var(--purple);
+  opacity: .5;
+  text-transform: uppercase;
+}
+
+/* ══════════════════════════════════════
+   PHASE 2 — MANIFESTO (IDEA)
+══════════════════════════════════════ */
+#manifesto { background: var(--surface-1); }
+
+.manifesto-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  max-width: 1200px;
+  width: 100%;
+  align-items: center;
+}
+
+.manifesto-left {}
+
+.big-number {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(6rem, 20vw, 16rem);
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(91,33,182,.12);
+  line-height: 1;
+  user-select: none;
+}
+
+.manifesto-text { max-width: 520px; }
+
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: .7rem;
+  letter-spacing: .4em;
+  color: var(--cyan);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+.section-heading {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+}
+
+.section-heading .highlight {
+  color: var(--purple-glow);
+  position: relative;
+}
+.section-heading .highlight::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: -4px;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, var(--purple), transparent);
+}
+
+.section-body {
+  font-size: 1.1rem;
+  line-height: 2;
+  color: var(--text-dim);
+}
+
+.manifesto-pills {
+  display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 2rem;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem 1.3rem;
+  border: 1.5px solid rgba(91,33,182,.30);
+  color: var(--purple);
+  font-size: .9rem;
+  font-family: 'Tajawal', sans-serif;
+  font-weight: 700;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  background: rgba(91,33,182,.05);
+  transition: background .3s, border-color .3s, transform .2s, box-shadow .2s;
+  cursor: default;
+  letter-spacing: .02em;
+}
+.pill .pill-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--purple);
+  opacity: .5;
+  flex-shrink: 0;
+  transition: opacity .3s, transform .3s;
+}
+.pill:hover {
+  background: rgba(91,33,182,.11);
+  border-color: var(--purple);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(91,33,182,.12);
+}
+.pill:hover .pill-dot { opacity: 1; transform: scale(1.3); }
+
+/* ══════════════════════════════════════
+   PHASE 3 — PROJECTS (CONSTRUCT)
+══════════════════════════════════════ */
+#projects {
+  background: var(--black);
+  padding: 8rem 2rem;
+}
+
+.projects-header {
+  text-align: center;
+  margin-bottom: 5rem;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 2px;
+  max-width: 1400px;
+  width: 100%;
+}
+
+.project-card {
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--surface-2);
+}
+
+.project-card:nth-child(1) { grid-column: span 2; aspect-ratio: 16/7; }
+
+.project-bg {
+  position: absolute; inset: 0;
+  transition: transform .7s ease;
+}
+.project-card:nth-child(1) .project-bg { background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 40%, #E0F2FE 100%); }
+.project-card:nth-child(2) .project-bg { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); }
+.project-card:nth-child(3) .project-bg { background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); }
+.project-card:nth-child(4) .project-bg { background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%); }
+
+.project-card:hover .project-bg { transform: scale(1.05); }
+
+.project-noise {
+  position: absolute; inset: 0;
+  opacity: .04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.project-grid-lines {
+  position: absolute; inset: 0; opacity: .04;
+  background-image:
+    linear-gradient(rgba(91,33,182,.8) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91,33,182,.8) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* SVG mockup inside cards */
+.project-mockup {
+  position: absolute;
+  right: -10%;
+  top: 50%;
+  transform: translateY(-50%) perspective(800px) rotateY(-12deg) rotateX(4deg);
+  width: 55%;
+  max-width: 400px;
+  transition: transform .7s ease, right .7s ease;
+  filter: drop-shadow(0 30px 60px rgba(0,0,0,.6));
+}
+.project-card:nth-child(1) .project-mockup { right: 2%; width: 45%; }
+.project-card:hover .project-mockup {
+  transform: translateY(-50%) perspective(800px) rotateY(-6deg) rotateX(2deg);
+  right: -5%;
+}
+
+.project-content {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 2rem;
+  background: linear-gradient(to top, rgba(247,245,240,.95) 0%, transparent 100%);
+  transform: translateY(30%);
+  transition: transform .5s ease;
+}
+.project-card:hover .project-content { transform: translateY(0); }
+
+.project-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: .6rem;
+  letter-spacing: .4em;
+  color: var(--cyan);
+  text-transform: uppercase;
+  margin-bottom: .5rem;
+}
+
+.project-title {
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  font-weight: 900;
+  margin-bottom: .75rem;
+  color: var(--white);
+}
+
+.project-desc {
+  font-size: .9rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+  max-width: 400px;
+}
+
+.project-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: 1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .75rem;
+  color: var(--purple);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity .3s .1s;
+}
+.project-card:hover .project-arrow { opacity: 1; }
+.project-arrow::after { content: '→'; transition: transform .3s; }
+.project-card:hover .project-arrow::after { transform: translateX(5px); }
+
+/* ══════════════════════════════════════
+   PHASE 4 — PROCESS (CODEX)
+══════════════════════════════════════ */
+#process {
+  background: var(--surface-1);
+  padding: 8rem 2rem;
+}
+
+.process-header { text-align: center; margin-bottom: 5rem; }
+
+.process-timeline {
+  max-width: 900px;
+  width: 100%;
+  position: relative;
+}
+.process-timeline::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(91,33,182,.35) 20%, rgba(91,33,182,.35) 80%, transparent);
+  transform: translateX(-50%);
+}
+
+.process-item {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 2rem;
+  margin-bottom: 4rem;
+  align-items: center;
+}
+
+.process-item:nth-child(even) .process-text { grid-column: 3; }
+.process-item:nth-child(even) .process-visual { grid-column: 1; grid-row: 1; }
+.process-item:nth-child(odd) .process-text { grid-column: 1; text-align: left; }
+.process-item:nth-child(odd) .process-visual { grid-column: 3; }
+
+.process-node {
+  width: 60px; height: 60px;
+  border: 1px solid var(--purple);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: .8rem;
+  color: var(--purple);
+  position: relative;
+  background: var(--black);
+  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+  transition: background .3s;
+}
+.process-node::before {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(91,33,182,.08), transparent 70%);
+}
+.process-item:hover .process-node { background: rgba(91,33,182,.12); }
+
+.process-text {}
+.process-step-num {
+  font-family: 'Space Mono', monospace;
+  font-size: .6rem;
+  letter-spacing: .4em;
+  color: var(--grey);
+  margin-bottom: .5rem;
+}
+.process-step-title {
+  font-size: 1.4rem;
+  font-weight: 900;
+  margin-bottom: .75rem;
+  color: var(--white);
+}
+.process-step-desc {
+  font-size: .95rem;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+
+.process-visual {
+  padding: 1.5rem;
+  background: rgba(91,33,182,.05);
+  border: 1px solid rgba(91,33,182,.12);
+  font-family: 'Space Mono', monospace;
+  font-size: .75rem;
+  color: var(--grey);
+  line-height: 1.8;
+  position: relative;
+  overflow: hidden;
+}
+.process-visual::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: .5rem;
+  right: .75rem;
+  font-size: .55rem;
+  letter-spacing: .3em;
+  color: var(--cyan);
+}
+.process-visual .code-purple { color: var(--purple); }
+.process-visual .code-cyan { color: var(--cyan); }
+.process-visual .code-white { color: var(--white); }
+
+/* ══════════════════════════════════════
+   PHASE 5 — STATS (SIGNAL)
+══════════════════════════════════════ */
+#stats {
+  background: var(--void);
+  padding: 6rem 2rem;
+}
+
+.stats-inner {
+  max-width: 1100px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+
+.stat-card {
+  padding: 3rem 2rem;
+  background: var(--surface-2);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: background .3s;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--purple), transparent);
+  transform: translateX(-100%);
+  transition: transform .6s ease;
+}
+.stat-card:hover::before { transform: translateX(0); }
+.stat-card:hover { background: rgba(124,58,237,.10); }
+
+.stat-number {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700;
+  color: var(--white);
+  display: block;
+}
+.stat-number .plus { color: var(--purple); }
+.stat-label {
+  font-size: .9rem;
+  color: var(--text-dim);
+  margin-top: .5rem;
+  letter-spacing: .05em;
+}
+
+/* ══════════════════════════════════════
+   PHASE 6 — CONTACT (SIGNAL)
+══════════════════════════════════════ */
+#contact {
+  background: var(--surface-1);
+  min-height: 100vh;
+  text-align: center;
+}
+
+.contact-inner { max-width: 700px; width: 100%; }
+
+.contact-big {
+  font-size: clamp(3rem, 10vw, 7rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 2rem;
+}
+.contact-big .ghost-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(28,25,23,.12);
+}
+.contact-big .lit-text {
+  color: var(--white);
+}
+
+.contact-sub {
+  font-size: 1.2rem;
+  color: var(--text-dim);
+  line-height: 1.8;
+  margin-bottom: 3rem;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+
+.contact-input {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  background: rgba(255,255,255,.7);
+  border: 1px solid rgba(91,33,182,.15);
+  color: var(--white);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color .3s, box-shadow .3s;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.contact-input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 20px rgba(91,33,182,.10);
+}
+.contact-input::placeholder { color: var(--text-dim); }
+
+.contact-social {
+  display: flex; gap: 2rem; justify-content: center; margin-top: 2rem;
+}
+.social-link {
+  font-family: 'Space Mono', monospace;
+  font-size: .7rem;
+  letter-spacing: .3em;
+  color: var(--grey);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color .3s;
+}
+.social-link:hover { color: var(--cyan); }
+
+/* ══════════════════════════════════════
+   NAV
+══════════════════════════════════════ */
+#nav {
+  position: fixed;
+  top: 2rem; left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: .75rem 2rem;
+  background: rgba(247,245,240,.90);
+  backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  clip-path: polygon(16px 0%, 100% 0%, calc(100% - 16px) 100%, 0% 100%);
+  opacity: 0;
+  animation: fadeIn 1s ease 3s forwards;
+  box-shadow: 0 4px 30px rgba(91,33,182,.08);
+}
+
+.nav-logo {
+  font-family: 'Space Mono', monospace;
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  color: var(--white);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.nav-logo span { color: var(--purple); }
+
+.nav-links {
+  display: flex; gap: .4rem; list-style: none;
+}
+.nav-links a {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .9rem;
+  border-radius: 6px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--grey);
+  text-decoration: none;
+  letter-spacing: .03em;
+  transition: color .25s, background .25s;
+  position: relative;
+  white-space: nowrap;
+}
+.nav-links a .nav-icon {
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform .25s;
+}
+.nav-links a:hover {
+  color: var(--purple);
+  background: rgba(91,33,182,.07);
+}
+.nav-links a:hover .nav-icon { transform: scale(1.2); }
+.nav-links a.active {
+  color: var(--purple);
+  background: rgba(91,33,182,.10);
+}
+.nav-links a.active::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 50%;
+  transform: translateX(-50%);
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--purple);
+}
+
+/* ══════════════════════════════════════
+   OVERLAY
+══════════════════════════════════════ */
+#overlay {
+  position: fixed; inset: 0; z-index: 800;
+  background: rgba(10,10,18,.96);
+  backdrop-filter: blur(24px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+#overlay.active { display: flex; }
+
+.overlay-inner {
+  max-width: 800px; width: 100%;
+  border: 1px solid var(--border-bright);
+  padding: 3rem;
+  position: relative;
+  background: var(--surface-2);
+}
+
+.overlay-close {
+  position: absolute;
+  top: 1.5rem; left: 1.5rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .7rem;
+  letter-spacing: .3em;
+  color: var(--grey);
+  cursor: pointer;
+  background: none; border: none;
+  transition: color .3s;
+}
+.overlay-close:hover { color: var(--cyan); }
+
+.overlay-title {
+  font-size: 2.5rem;
+  font-weight: 900;
+  margin-bottom: 1rem;
+}
+.overlay-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem;
+  letter-spacing: .4em;
+  color: var(--cyan);
+  margin-bottom: 1.5rem;
+  display: block;
+}
+.overlay-body {
+  color: var(--text-dim);
+  line-height: 2;
+  font-size: 1rem;
+}
+.overlay-tech {
+  display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 2rem;
+}
+.tech-tag {
+  padding: .4rem 1rem;
+  background: rgba(91,33,182,.08);
+  border: 1px solid rgba(91,33,182,.20);
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem;
+  color: var(--purple);
+  letter-spacing: .2em;
+}
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+footer {
+  padding: 3rem 2rem;
+  text-align: center;
+  border-top: 1px solid rgba(91,33,182,.10);
+  background: var(--void);
+}
+footer p {
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem;
+  letter-spacing: .3em;
+  color: var(--grey);
+}
+
+/* ══════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+.reveal-delay-4 { transition-delay: .4s; }
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width: 900px) {
+  .manifesto-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .big-number { font-size: 6rem; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .project-card:nth-child(1) { grid-column: span 1; aspect-ratio: 4/3; }
+  .process-timeline::before { display: none; }
+  .process-item { grid-template-columns: auto 1fr; }
+  .process-item:nth-child(even) .process-text { grid-column: 2; }
+  .process-item:nth-child(even) .process-visual { grid-column: 2; grid-row: auto; }
+  .process-item:nth-child(odd) .process-visual { grid-column: 2; }
+  .process-visual { display: none; }
+  .stats-inner { grid-template-columns: repeat(2, 1fr); }
+  #nav { gap: 1.5rem; padding: .75rem 1.5rem; }
+  .nav-links { gap: 1.2rem; }
+}
+
+@media (max-width: 600px) {
+  .stats-inner { grid-template-columns: 1fr 1fr; }
+  .project-mockup { display: none; }
+  #nav .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- CURSOR -->
+<div id="cursor">
+  <div class="cursor-ring"></div>
+  <div class="cursor-dot"></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">NEX<span>▲</span>S</a>
+  <ul class="nav-links">
+    <li><a href="#manifesto" data-section="manifesto"><span class="nav-icon">💡</span>الفكرة</a></li>
+    <li><a href="#projects"  data-section="projects"><span class="nav-icon">🎨</span>المشاريع</a></li>
+    <li><a href="#process"   data-section="process"><span class="nav-icon">⚙️</span>المنهجية</a></li>
+    <li><a href="#contact"   data-section="contact"><span class="nav-icon">📩</span>تواصل</a></li>
+  </ul>
+</nav>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="pre-logo">NEXUS</div>
+  <div class="pre-bar-wrap"><div class="pre-bar"></div></div>
+  <div class="pre-pct" id="pre-pct">0%</div>
+</div>
+
+<!-- SCROLL WRAP -->
+<div class="scroll-wrap">
+
+  <!-- ═══ HERO ═══ -->
+  <section id="hero">
+    <div style="position:relative; z-index:1; text-align:center; display:flex; flex-direction:column; align-items:center;">
+      <div class="hero-eyebrow">NEXUS — Digital Experience Architect</div>
+
+      <h1 class="hero-name">
+        <span class="glitch-wrap" data-text="NEXUS">
+          <span class="filled">NEX</span><span style="color:var(--purple)">▲</span><span class="filled">S</span>
+        </span>
+      </h1>
+
+      <p class="hero-tagline">
+        لا أصمم <em>مواقع</em>.<br>
+        أصنع <em>عوالم رقمية</em> يتذكرها الناس.
+      </p>
+
+      <div class="hero-cta-group">
+        <button class="btn-primary" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">🚀 استكشف العوالم</button>
+        <button class="btn-ghost" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">تحدث معي</button>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>SCROLL</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ═══ MANIFESTO ═══ -->
+  <section id="manifesto">
+    <span class="phase-label">PHASE 01 — GENESIS</span>
+    <div class="manifesto-grid">
+      <div class="manifesto-left reveal">
+        <div class="big-number">01</div>
+      </div>
+      <div class="manifesto-text reveal reveal-delay-2">
+        <div class="section-label">الفلسفة / PHILOSOPHY</div>
+        <h2 class="section-heading">
+          الفكرة الجيدة<br>
+          <span class="highlight">تُشعل النيران.</span>
+        </h2>
+        <p class="section-body">
+          كل مشروع رقمي يبدأ بسؤال واحد: ماذا سيشعر المستخدم بعد 3 ثوانٍ من الدخول؟<br><br>
+          أنا لا أبني واجهات. أبني لحظات. لحظات تُحدث الفرق بين موقع ينسى ومنتج يُغيّر السوق.
+        </p>
+        <div class="manifesto-pills">
+          <span class="pill"><span class="pill-dot"></span>UI / UX</span>
+          <span class="pill"><span class="pill-dot"></span>Motion Design</span>
+          <span class="pill"><span class="pill-dot"></span>Frontend Dev</span>
+          <span class="pill"><span class="pill-dot"></span>Brand Systems</span>
+          <span class="pill"><span class="pill-dot"></span>Interaction</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PROJECTS ═══ -->
+  <section id="projects">
+    <span class="phase-label">PHASE 02 — CONSTRUCT</span>
+    <div class="projects-header reveal">
+      <div class="section-label">المشاريع / PROJECTS</div>
+      <h2 class="section-heading" style="text-align:center;">عوالم بنيتها</h2>
+    </div>
+
+    <div class="projects-grid">
+
+      <!-- Card 1 — Large -->
+      <div class="project-card reveal" onclick="openOverlay('dashboard')">
+        <div class="project-bg"></div>
+        <div class="project-noise"></div>
+        <div class="project-grid-lines"></div>
+        <!-- SVG Dashboard Mockup — light theme -->
+        <svg class="project-mockup" viewBox="0 0 400 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="280" rx="8" fill="white" stroke="rgba(91,33,182,.25)" stroke-width=".8"/>
+          <rect x="0" y="0" width="400" height="36" rx="8" fill="#F3F0FF"/>
+          <circle cx="16" cy="18" r="4" fill="#FF5F57"/>
+          <circle cx="30" cy="18" r="4" fill="#FEBC2E"/>
+          <circle cx="44" cy="18" r="4" fill="#28C840"/>
+          <rect x="60" y="12" width="80" height="12" rx="2" fill="rgba(91,33,182,.15)"/>
+          <rect x="0" y="36" width="70" height="244" fill="rgba(91,33,182,.04)"/>
+          <rect x="10" y="55" width="50" height="8" rx="2" fill="rgba(91,33,182,.35)"/>
+          <rect x="10" y="73" width="40" height="6" rx="2" fill="rgba(28,25,23,.12)"/>
+          <rect x="10" y="89" width="45" height="6" rx="2" fill="rgba(28,25,23,.08)"/>
+          <rect x="10" y="105" width="38" height="6" rx="2" fill="rgba(28,25,23,.08)"/>
+          <rect x="80" y="46" width="300" height="90" rx="4" fill="rgba(8,145,178,.04)" stroke="rgba(8,145,178,.18)" stroke-width=".5"/>
+          <polyline points="90,120 120,95 155,105 185,80 220,88 255,65 285,72 310,55 340,60 360,48" stroke="#0891B2" stroke-width="1.8" fill="none"/>
+          <polyline points="90,120 120,95 155,105 185,80 220,88 255,65 285,72 310,55 340,60 360,48 360,120" fill="url(#lg1)"/>
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0891B2" stop-opacity=".15"/>
+              <stop offset="100%" stop-color="#0891B2" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect x="80" y="146" width="88" height="60" rx="4" fill="rgba(91,33,182,.06)" stroke="rgba(91,33,182,.18)" stroke-width=".5"/>
+          <rect x="178" y="146" width="88" height="60" rx="4" fill="rgba(8,145,178,.06)" stroke="rgba(8,145,178,.18)" stroke-width=".5"/>
+          <rect x="276" y="146" width="100" height="60" rx="4" fill="rgba(180,83,9,.05)" stroke="rgba(180,83,9,.15)" stroke-width=".5"/>
+          <text x="100" y="168" font-size="12" fill="#5B21B6" font-family="monospace">+248%</text>
+          <text x="196" y="168" font-size="12" fill="#0891B2" font-family="monospace">4,820</text>
+          <text x="292" y="168" font-size="12" fill="#B45309" font-family="monospace">98.4%</text>
+          <rect x="80" y="220" width="300" height="48" rx="4" fill="rgba(91,33,182,.03)"/>
+          <rect x="90" y="230" width="20" height="28" fill="rgba(91,33,182,.55)" rx="2"/>
+          <rect x="120" y="240" width="20" height="18" fill="rgba(91,33,182,.35)" rx="2"/>
+          <rect x="150" y="235" width="20" height="23" fill="rgba(91,33,182,.60)" rx="2"/>
+          <rect x="180" y="228" width="20" height="30" fill="rgba(8,145,178,.5)" rx="2"/>
+          <rect x="210" y="242" width="20" height="16" fill="rgba(91,33,182,.25)" rx="2"/>
+          <rect x="240" y="234" width="20" height="24" fill="rgba(91,33,182,.45)" rx="2"/>
+          <rect x="270" y="226" width="20" height="32" fill="rgba(8,145,178,.55)" rx="2"/>
+          <rect x="300" y="239" width="20" height="19" fill="rgba(91,33,182,.35)" rx="2"/>
+          <rect x="330" y="232" width="20" height="26" fill="rgba(91,33,182,.50)" rx="2"/>
+          <rect x="360" y="244" width="12" height="14" fill="rgba(91,33,182,.25)" rx="2"/>
+        </svg>
+        <div class="project-content">
+          <div class="project-tag">ANALYTICS / DASHBOARD</div>
+          <h3 class="project-title">PULSE — لوحة التحكم الذكية</h3>
+          <p class="project-desc">نظام تحليلي بالوقت الفعلي يحوّل البيانات إلى قرارات.</p>
+          <span class="project-arrow">استكشف المشروع </span>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="project-card reveal reveal-delay-1" onclick="openOverlay('store')">
+        <div class="project-bg"></div>
+        <div class="project-noise"></div>
+        <div class="project-grid-lines"></div>
+        <svg class="project-mockup" viewBox="0 0 320 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="240" rx="6" fill="white" stroke="rgba(5,150,105,.3)" stroke-width=".8"/>
+          <rect y="0" width="320" height="30" rx="6" fill="#ECFDF5"/>
+          <text x="16" y="20" font-size="9" fill="#059669" font-family="monospace">◆ LUXE STORE</text>
+          <rect x="16" y="40" width="90" height="120" rx="4" fill="rgba(5,150,105,.06)" stroke="rgba(5,150,105,.20)" stroke-width=".5"/>
+          <rect x="26" y="50" width="70" height="70" rx="2" fill="rgba(5,150,105,.10)"/>
+          <rect x="26" y="128" width="50" height="6" rx="1" fill="rgba(28,25,23,.20)"/>
+          <rect x="26" y="138" width="35" height="5" rx="1" fill="rgba(5,150,105,.55)"/>
+          <rect x="120" y="40" width="90" height="120" rx="4" fill="rgba(5,150,105,.04)" stroke="rgba(5,150,105,.15)" stroke-width=".5"/>
+          <rect x="130" y="50" width="70" height="70" rx="2" fill="rgba(5,150,105,.08)"/>
+          <rect x="130" y="128" width="50" height="6" rx="1" fill="rgba(28,25,23,.20)"/>
+          <rect x="130" y="138" width="35" height="5" rx="1" fill="rgba(5,150,105,.55)"/>
+          <rect x="224" y="40" width="80" height="40" rx="4" fill="rgba(5,150,105,.07)" stroke="rgba(5,150,105,.20)" stroke-width=".5"/>
+          <rect x="234" y="50" width="60" height="20" rx="2" fill="rgba(5,150,105,.15)"/>
+          <rect x="224" y="90" width="80" height="12" rx="3" fill="rgba(5,150,105,.30)"/>
+          <rect x="16" y="175" width="280" height="1" fill="rgba(5,150,105,.12)"/>
+          <rect x="16" y="188" width="135" height="35" rx="4" fill="rgba(5,150,105,.06)"/>
+          <rect x="165" y="188" width="135" height="35" rx="4" fill="rgba(5,150,105,.18)"/>
+          <text x="180" y="210" font-size="8" fill="#059669" font-family="monospace">+ إضافة للسلة</text>
+        </svg>
+        <div class="project-content">
+          <div class="project-tag">E-COMMERCE</div>
+          <h3 class="project-title">LUXE — متجر التجربة الفاخرة</h3>
+          <p class="project-desc">تجربة تسوق تحوّل الزائر إلى عميل دائم.</p>
+          <span class="project-arrow">استكشف المشروع </span>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="project-card reveal reveal-delay-2" onclick="openOverlay('realestate')">
+        <div class="project-bg"></div>
+        <div class="project-noise"></div>
+        <div class="project-grid-lines"></div>
+        <svg class="project-mockup" viewBox="0 0 320 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="240" rx="6" fill="white" stroke="rgba(180,83,9,.25)" stroke-width=".8"/>
+          <rect y="0" width="320" height="28" rx="6" fill="#FFFBEB"/>
+          <text x="16" y="18" font-size="8" fill="#B45309" font-family="monospace">◈ HABITAT PRIME</text>
+          <rect x="16" y="38" width="185" height="110" rx="4" fill="rgba(180,83,9,.05)" stroke="rgba(180,83,9,.15)" stroke-width=".5"/>
+          <polygon points="109,70 148,40 187,70" fill="rgba(180,83,9,.18)" stroke="rgba(180,83,9,.4)" stroke-width="1"/>
+          <rect x="90" y="70" width="95" height="55" fill="rgba(180,83,9,.08)" stroke="rgba(180,83,9,.25)" stroke-width=".5"/>
+          <rect x="117" y="90" width="20" height="35" fill="rgba(180,83,9,.25)"/>
+          <rect x="146" y="85" width="22" height="20" fill="rgba(180,83,9,.15)" stroke="rgba(180,83,9,.3)" stroke-width=".5"/>
+          <rect x="210" y="38" width="95" height="52" rx="4" fill="rgba(180,83,9,.04)" stroke="rgba(180,83,9,.12)" stroke-width=".5"/>
+          <rect x="220" y="48" width="75" height="5" rx="1" fill="rgba(28,25,23,.20)"/>
+          <rect x="220" y="60" width="55" height="4" rx="1" fill="rgba(180,83,9,.50)"/>
+          <rect x="220" y="72" width="65" height="4" rx="1" fill="rgba(28,25,23,.12)"/>
+          <rect x="210" y="98" width="95" height="50" rx="4" fill="rgba(180,83,9,.07)" stroke="rgba(180,83,9,.20)" stroke-width=".5"/>
+          <text x="220" y="118" font-size="14" fill="#B45309" font-family="monospace">$4.2M</text>
+          <rect x="220" y="128" width="60" height="8" rx="2" fill="rgba(180,83,9,.25)"/>
+          <rect x="16" y="162" width="289" height="1" fill="rgba(180,83,9,.10)"/>
+          <rect x="16" y="174" width="289" height="50" rx="4" fill="rgba(180,83,9,.03)"/>
+          <rect x="26" y="185" width="65" height="28" rx="3" fill="rgba(180,83,9,.10)" stroke="rgba(180,83,9,.20)" stroke-width=".5"/>
+          <rect x="101" y="185" width="65" height="28" rx="3" fill="rgba(180,83,9,.06)"/>
+          <rect x="176" y="185" width="65" height="28" rx="3" fill="rgba(180,83,9,.06)"/>
+          <rect x="251" y="185" width="45" height="28" rx="3" fill="rgba(180,83,9,.18)"/>
+        </svg>
+        <div class="project-content">
+          <div class="project-tag">REAL ESTATE</div>
+          <h3 class="project-title">HABITAT — منصة العقارات المستقبلية</h3>
+          <p class="project-desc">منصة عقارية تُعيد تعريف كيف يجد الناس بيوتهم.</p>
+          <span class="project-arrow">استكشف المشروع </span>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="project-card reveal reveal-delay-3" onclick="openOverlay('brand')">
+        <div class="project-bg"></div>
+        <div class="project-noise"></div>
+        <div class="project-grid-lines"></div>
+        <svg class="project-mockup" viewBox="0 0 320 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="240" rx="6" fill="white" stroke="rgba(190,18,60,.20)" stroke-width=".8"/>
+          <rect y="0" width="320" height="30" rx="6" fill="#FFF1F2"/>
+          <text x="16" y="20" font-size="8" fill="#BE123C" font-family="monospace">◉ ORBIT IDENTITY</text>
+          <circle cx="160" cy="105" r="60" fill="none" stroke="rgba(190,18,60,.10)" stroke-width="1.5"/>
+          <circle cx="160" cy="105" r="44" fill="none" stroke="rgba(190,18,60,.15)" stroke-width="1"/>
+          <circle cx="160" cy="105" r="28" fill="rgba(190,18,60,.08)" stroke="rgba(190,18,60,.35)" stroke-width="1"/>
+          <circle cx="160" cy="105" r="10" fill="#BE123C"/>
+          <circle cx="220" cy="105" r="5" fill="rgba(190,18,60,.55)"/>
+          <circle cx="100" cy="105" r="3" fill="rgba(190,18,60,.35)"/>
+          <circle cx="160" cy="45"  r="4" fill="rgba(190,18,60,.45)"/>
+          <circle cx="160" cy="165" r="6" fill="rgba(190,18,60,.25)"/>
+          <rect x="16" y="178" width="289" height="48" rx="4" fill="rgba(190,18,60,.04)"/>
+          <text x="100" y="208" font-size="18" fill="#1C1917" font-family="monospace" font-weight="bold">BRAND ID</text>
+          <rect x="16" y="222" width="120" height="2" fill="rgba(190,18,60,.45)"/>
+        </svg>
+        <div class="project-content">
+          <div class="project-tag">BRANDING</div>
+          <h3 class="project-title">ORBIT — هوية بصرية لعلامة تجارية</h3>
+          <p class="project-desc">هوية تجعل الناس يتعرفون عليك قبل أن يقرأوا اسمك.</p>
+          <span class="project-arrow">استكشف المشروع </span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ PROCESS ═══ -->
+  <section id="process">
+    <span class="phase-label">PHASE 03 — CODEX</span>
+    <div class="process-header reveal">
+      <div class="section-label">المنهجية / PROCESS</div>
+      <h2 class="section-heading" style="text-align:center;">كيف أبني العوالم</h2>
+    </div>
+
+    <div class="process-timeline">
+      <div class="process-item">
+        <div class="process-text reveal">
+          <div class="process-step-num">01 / DISCOVER</div>
+          <div class="process-step-title">الاستكشاف العميق</div>
+          <div class="process-step-desc">قبل أي سطر كود، أفهم الجمهور، المشكلة، والفرصة. أسئلة قبل إجابات.</div>
+        </div>
+        <div class="process-node reveal reveal-delay-1">01</div>
+        <div class="process-visual reveal reveal-delay-2" data-lang="BRIEF">
+          <span class="code-cyan">user</span> → <span class="code-purple">persona</span><br>
+          <span class="code-cyan">problem</span> → <span class="code-white">opportunity</span><br>
+          <span class="code-cyan">market</span> → <span class="code-purple">position</span>
+        </div>
+      </div>
+
+      <div class="process-item">
+        <div class="process-visual reveal" data-lang="DESIGN">
+          <span class="code-purple">wireframe</span>(<br>
+          &nbsp;&nbsp;<span class="code-cyan">layout</span>: "asymmetric",<br>
+          &nbsp;&nbsp;<span class="code-cyan">flow</span>: "emotional"<br>
+          )
+        </div>
+        <div class="process-node reveal reveal-delay-1">02</div>
+        <div class="process-text reveal reveal-delay-2">
+          <div class="process-step-num">02 / DESIGN</div>
+          <div class="process-step-title">التصميم الجريء</div>
+          <div class="process-step-desc">لا wireframes نمطية. أبدأ بالمشاعر المطلوبة ثم أبني التصميم حولها.</div>
+        </div>
+      </div>
+
+      <div class="process-item">
+        <div class="process-text reveal">
+          <div class="process-step-num">03 / BUILD</div>
+          <div class="process-step-title">البناء النظيف</div>
+          <div class="process-step-desc">كود نظيف، أداء عالٍ، وتجربة سلسة على كل جهاز. بدون تنازلات.</div>
+        </div>
+        <div class="process-node reveal reveal-delay-1">03</div>
+        <div class="process-visual reveal reveal-delay-2" data-lang="CODE">
+          <span class="code-purple">const</span> experience = {<br>
+          &nbsp;&nbsp;<span class="code-cyan">perf</span>: <span class="code-white">100</span>,<br>
+          &nbsp;&nbsp;<span class="code-cyan">wow</span>: <span class="code-white">∞</span><br>
+          }
+        </div>
+      </div>
+
+      <div class="process-item">
+        <div class="process-visual reveal" data-lang="RESULT">
+          <span class="code-cyan">conversion</span> ↑ <span class="code-purple">+40%</span><br>
+          <span class="code-cyan">retention</span> ↑ <span class="code-purple">+65%</span><br>
+          <span class="code-cyan">recall</span> → <span class="code-white">100%</span>
+        </div>
+        <div class="process-node reveal reveal-delay-1">04</div>
+        <div class="process-text reveal reveal-delay-2">
+          <div class="process-step-num">04 / LAUNCH</div>
+          <div class="process-step-title">الإطلاق والقياس</div>
+          <div class="process-step-desc">لا أختفي بعد التسليم. أتابع الأرقام وأُحسّن حتى تصل النتائج المطلوبة.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ STATS ═══ -->
+  <section id="stats" style="min-height:auto; padding: 6rem 2rem;">
+    <div class="stats-inner">
+      <div class="stat-card reveal">
+        <span class="stat-number"><span id="stat1">0</span><span class="plus">+</span></span>
+        <div class="stat-label">مشروع مُنجز</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-1">
+        <span class="stat-number"><span id="stat2">0</span><span class="plus">%</span></span>
+        <div class="stat-label">رضا العملاء</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-2">
+        <span class="stat-number"><span id="stat3">0</span><span class="plus">+</span></span>
+        <div class="stat-label">عميل في دول مختلفة</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-3">
+        <span class="stat-number"><span id="stat4">0</span><span class="plus">×</span></span>
+        <div class="stat-label">متوسط تحسين التحويل</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONTACT ═══ -->
+  <section id="contact">
+    <span class="phase-label">PHASE 05 — SIGNAL</span>
+    <div class="contact-inner">
+      <div class="contact-big reveal">
+        <span class="ghost-text">لديك</span><br>
+        <span class="lit-text">فكرة؟</span>
+      </div>
+      <p class="contact-sub reveal reveal-delay-1">
+        لا تحتاج إلى كلمات كثيرة.<br>
+        فقط أخبرني عن فكرتك وسأُحوّلها إلى تجربة لا تُنسى.
+      </p>
+
+      <div class="contact-form reveal reveal-delay-2">
+        <input class="contact-input" type="text" placeholder="اسمك الكريم…" />
+        <input class="contact-input" type="email" placeholder="بريدك الإلكتروني…" />
+        <textarea class="contact-input" rows="4" placeholder="اكتب فكرتك هنا… لا حدود للخيال."></textarea>
+        <button class="btn-primary" style="width:100%; justify-content:center; display:block; padding:1.2rem;">
+          📨 أطلق المشروع
+        </button>
+      </div>
+
+      <div class="contact-social reveal reveal-delay-3">
+        <a href="#" class="social-link">Behance</a>
+        <a href="#" class="social-link">Dribbble</a>
+        <a href="#" class="social-link">LinkedIn</a>
+        <a href="#" class="social-link">Twitter/X</a>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end scroll-wrap -->
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 NEXUS — حيث تُولد التجارب الرقمية · صُنع بـ ♥ وكثير من القهوة</p>
+</footer>
+
+<!-- OVERLAY -->
+<div id="overlay">
+  <div class="overlay-inner">
+    <button class="overlay-close" onclick="closeOverlay()">← ESC / إغلاق</button>
+    <span class="overlay-tag" id="ov-tag"></span>
+    <h2 class="overlay-title" id="ov-title"></h2>
+    <p class="overlay-body" id="ov-body"></p>
+    <div class="overlay-tech" id="ov-tech"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════
+   PRELOADER
+═══════════════════════════════ */
+let pct = 0;
+const pctEl = document.getElementById('pre-pct');
+const preloader = document.getElementById('preloader');
+const interval = setInterval(() => {
+  pct += Math.random() * 15;
+  if (pct >= 100) { pct = 100; clearInterval(interval); setTimeout(hidePreloader, 400); }
+  pctEl.textContent = Math.floor(pct) + '%';
+}, 120);
+function hidePreloader() {
+  preloader.classList.add('hide');
+  setTimeout(() => preloader.remove(), 1000);
+}
+
+/* ═══════════════════════════════
+   CURSOR
+═══════════════════════════════ */
+const cursorDot = document.querySelector('.cursor-dot');
+const cursorRing = document.querySelector('.cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursorDot.style.left = mx + 'px';
+  cursorDot.style.top  = my + 'px';
+  rx += (mx - rx) * .12;
+  ry += (my - ry) * .12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top  = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+/* ═══════════════════════════════
+   CANVAS BACKGROUND — NEURAL NETWORK
+═══════════════════════════════ */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, nodes = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Node {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - .5) * .4;
+    this.vy = (Math.random() - .5) * .4;
+    this.r = Math.random() * 1.5 + .5;
+    this.alpha = Math.random() * .5 + .1;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0 || this.x > W) this.vx *= -1;
+    if (this.y < 0 || this.y > H) this.vy *= -1;
+  }
+}
+
+for (let i = 0; i < 80; i++) nodes.push(new Node());
+
+function drawNet() {
+  ctx.clearRect(0, 0, W, H);
+  for (let i = 0; i < nodes.length; i++) {
+    nodes[i].update();
+    ctx.beginPath();
+    ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(91,33,182,${nodes[i].alpha * 0.25})`;
+    ctx.fill();
+    for (let j = i+1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 150) {
+        const a = (1 - dist/150) * .04;
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.strokeStyle = `rgba(91,33,182,${a})`;
+        ctx.lineWidth = .5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawNet);
+}
+drawNet();
+
+/* ═══════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════ */
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: .1 });
+reveals.forEach(el => io.observe(el));
+
+/* ═══════════════════════════════
+   STATS COUNTER
+═══════════════════════════════ */
+const targets = [48, 100, 23, 3];
+const ids = ['stat1','stat2','stat3','stat4'];
+let started = false;
+const statsSection = document.getElementById('stats');
+const statsObs = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting && !started) {
+    started = true;
+    ids.forEach((id, i) => {
+      let n = 0;
+      const step = targets[i] / 60;
+      const timer = setInterval(() => {
+        n += step;
+        if (n >= targets[i]) { n = targets[i]; clearInterval(timer); }
+        document.getElementById(id).textContent = Math.floor(n);
+      }, 30);
+    });
+  }
+}, { threshold: .5 });
+statsObs.observe(statsSection);
+
+/* ═══════════════════════════════
+   OVERLAY DATA
+═══════════════════════════════ */
+const projects = {
+  dashboard: {
+    tag: 'ANALYTICS / DASHBOARD',
+    title: 'PULSE — لوحة التحكم الذكية',
+    body: 'نظام تحليلي يعرض البيانات في الوقت الفعلي مع واجهة تفاعلية بالكامل. صُمم لمساعدة فرق التسويق على اتخاذ قرارات أسرع بناءً على بيانات واضحة وبصرية مُبهرة.',
+    tech: ['React', 'TypeScript', 'D3.js', 'Framer Motion', 'Tailwind CSS']
+  },
+  store: {
+    tag: 'E-COMMERCE',
+    title: 'LUXE — متجر التجربة الفاخرة',
+    body: 'منصة تجارة إلكترونية مُصممة بعناية لتجربة مستخدم استثنائية. تحولت معدلات التحويل بنسبة 42% بعد إطلاق المتجر الجديد خلال الشهر الأول.',
+    tech: ['Next.js', 'Shopify API', 'GSAP', 'Three.js', 'Node.js']
+  },
+  realestate: {
+    tag: 'REAL ESTATE PLATFORM',
+    title: 'HABITAT — منصة العقارات المستقبلية',
+    body: 'منصة عقارية متكاملة تجمع بين خرائط تفاعلية، جولات ثلاثية الأبعاد، وفلترة ذكية. أعادت تعريف كيف يبحث الناس عن عقاراتهم في المنطقة.',
+    tech: ['Vue.js', 'Mapbox GL', 'Three.js', 'Laravel', 'MySQL']
+  },
+  brand: {
+    tag: 'BRAND IDENTITY',
+    title: 'ORBIT — هوية بصرية متكاملة',
+    body: 'هوية بصرية كاملة لعلامة تجارية في قطاع التقنية. شملت الشعار، نظام الألوان، الطباعة، وإرشادات الاستخدام على 40 تطبيقًا مختلفًا.',
+    tech: ['Figma', 'Illustrator', 'After Effects', 'Brand Guide', 'Motion ID']
+  }
+};
+
+function openOverlay(id) {
+  const p = projects[id];
+  document.getElementById('ov-tag').textContent = p.tag;
+  document.getElementById('ov-title').textContent = p.title;
+  document.getElementById('ov-body').textContent = p.body;
+  document.getElementById('ov-tech').innerHTML = p.tech.map(t => `<span class="tech-tag">${t}</span>`).join('');
+  document.getElementById('overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.getElementById('overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeOverlay();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlay(); });
+
+/* ═══════════════════════════════
+   ACTIVE NAV ON SCROLL
+═══════════════════════════════ */
+const navLinks = document.querySelectorAll('.nav-links a[data-section]');
+const sections = ['manifesto','projects','process','contact'].map(id => document.getElementById(id));
+
+function updateActiveNav() {
+  const scrollY = window.scrollY + window.innerHeight * .35;
+  let current = '';
+  sections.forEach(sec => { if (sec && sec.offsetTop <= scrollY) current = sec.id; });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.dataset.section === current);
+  });
+}
+window.addEventListener('scroll', updateActiveNav, { passive: true });
+updateActiveNav();
+
+/* ═══════════════════════════════
+   MOUSE PARALLAX
+═══════════════════════════════ */
+document.addEventListener('mousemove', e => {
+  const x = (e.clientX / window.innerWidth - .5) * 20;
+  const y = (e.clientY / window.innerHeight - .5) * 20;
+  document.querySelectorAll('.project-mockup').forEach(el => {
+    el.style.transform = `translateY(-50%) perspective(800px) rotateY(${-12 + x*.3}deg) rotateX(${4 + y*.2}deg)`;
+  });
+});
+</script>
+</body>
+</html>
